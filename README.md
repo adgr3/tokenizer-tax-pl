@@ -10,7 +10,7 @@ Autor: ArtSmol. Data: 2026-11-01. Dane: [Hugging Face](https://huggingface.co/da
 
 ## Najważniejsze wnioski
 
-- **Polski** kosztuje średnio **2,44 tokenu na słowo**, czyli **1,72×** tyle co angielski (miejsce 11 z 25 języków). Rozrzut między tokenizerami jest duży: od 1,46 (polish-gpt2) do 4,40 (Konrad 456).
+- **Polski** kosztuje średnio **2,44 tokenu na słowo**, czyli średnio **1,72×** tyle co angielski (średnia ilorazów dla 52 tokenizerów; iloraz średnich 2,44/1,57 = 1,55; miejsce 11 z 25 języków). Rozrzut między tokenizerami jest duży: od 1,46 (polish-gpt2) do 4,40 (Konrad 456).
 - Najtaniej wychodzą: angielski (1,57), hiszpański (1,85), francuski (1,95). Najdrożej: bułgarski (4,00), ukraiński (4,63), grecki (5,47).
 - Po rodzinach językowych (ile razy drożej niż angielski): romańskie 1,33×, germańskie 1,39×, celtyckie 1,76×, słowiańskie 2,05×, ugrofińskie 2,24×, bałtyckie 2,27×, semickie 2,41×, grecki 3,40×.
 - Najlepsze tokenizery dla polskiego: polish-gpt2 (1,46), APT3 1B (Azurro) (1,51), SlayerLab Polish BPE 32k (1,57); najsłabsze: GPT-2 (3,73), Slayer149 (3,84), Konrad 456 (4,40).
@@ -24,7 +24,7 @@ Autor: ArtSmol. Data: 2026-11-01. Dane: [Hugging Face](https://huggingface.co/da
 
 *To wnioski autora na podstawie liczb z raportu, nie osobny pomiar.*
 
-Polski tekst kosztuje średnio 1,72× tyle tokenów co angielski (2,45 wobec 1,58 tokenu na słowo). To więcej niż w językach
+Polski tekst kosztuje średnio 1,72× tyle tokenów co angielski, ale to średnia ilorazów dla 52 tokenizerów: iloraz średnich (2,44 wobec 1,57 tokenu na słowo) to 1,55. To więcej niż w językach
 romańskich i germańskich, ale mniej niż w bałtyckich, ugrofińskich czy w greckim. Przy wyborze modelu do polskich
 zastosowań bardziej liczy się to, na czym tokenizer był uczony, niż wielkość słownika: najoszczędniejsze są tokenizery
 uczone na polskim (polish-gpt2 1,46, APT3 1,51, Bielik 4.5B v3 1,63, Slayer1B 1,66) przy słowniku ok. 32–50 tys.,

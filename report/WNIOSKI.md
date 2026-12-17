@@ -2,7 +2,7 @@
 
 *To wnioski autora na podstawie liczb z raportu, nie osobny pomiar.*
 
-Polski tekst kosztuje średnio 1,72× tyle tokenów co angielski (2,45 wobec 1,58 tokenu na słowo). To więcej niż w językach
+Polski tekst kosztuje średnio 1,72× tyle tokenów co angielski, ale to średnia ilorazów dla 52 tokenizerów: iloraz średnich (2,44 wobec 1,57 tokenu na słowo) to 1,55. To więcej niż w językach
 romańskich i germańskich, ale mniej niż w bałtyckich, ugrofińskich czy w greckim. Przy wyborze modelu do polskich
 zastosowań bardziej liczy się to, na czym tokenizer był uczony, niż wielkość słownika: najoszczędniejsze są tokenizery
 uczone na polskim (polish-gpt2 1,46, APT3 1,51, Bielik 4.5B v3 1,63, Slayer1B 1,66) przy słowniku ok. 32–50 tys.,

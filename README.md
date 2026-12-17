@@ -289,6 +289,63 @@ mieści jedno okno w porównaniu z polskimi enkoderami. To przybliżenie (bez zn
 | XLM-RoBERTa | 250002 | 1,82 | 280 | 2011 | 1,00 |
 | NERGAL (XLM-R) | 250004 | 1,82 | 280 | 2011 | 1,00 |
 
+## Strona „Ile tokenów kosztuje język”
+
+**Polski.** Interaktywna strona `web/ile-tokenow/index.html` (opublikowana: https://huggingface.co/spaces/adegier/ile-tokenow-kosztuje-jezyk)
+pozwala wybrać język, długość tekstu i grupę tokenizerów, a pokazuje tokeny na słowo i szacowaną liczbę tokenów.
+Dane strony buduje `web/ile-tokenow/build_data.py` wyłącznie z `results/tables/`, a `tests/test_web_data.py`
+porównuje z tymi tabelami każdą liczbę (52 tokenizery × 25 języków = 1300 wartości).
+
+Wyniki w pięciu zdaniach (źródło: `results/tables/agg_languages.csv` i `results/tables/agg_tokenizers.csv`):
+
+1. Polski kosztuje średnio **2,44 tokenu na słowo**, czyli **1,72×** tyle co angielski (1,57); to 11. miejsce z 25 języków.
+2. Najtaniej wypadają angielski (1,57), hiszpański (1,85) i francuski (1,95), a najdrożej bułgarski (4,00), ukraiński (4,63) i grecki (5,47).
+3. Po polsku najoszczędniejsze są polish-gpt2 (1,46), APT3 1B (Azurro) (1,51) i SlayerLab Polish BPE 32k (1,57).
+4. Najwięcej tokenów po polsku zużywają Konrad 456 (4,40), Slayer149 (3,84) i GPT-2 (3,73) — stosunek najdroższego do najtańszego to 3,0×.
+5. Strona pokazuje te same liczby dla każdej kombinacji języka i tokenizera; jedyne obliczenie w przeglądarce to przemnożenie tokenów na słowo przez podaną długość tekstu.
+
+Jak powtórzyć:
+
+```bash
+PYTHONUTF8=1 python web/ile-tokenow/build_data.py --write   # dane z results/tables do index.html
+PYTHONUTF8=1 python tests/test_web_data.py                   # kontrola każdej liczby
+```
+
+Potem otwórz `web/ile-tokenow/index.html` w przeglądarce.
+
+Ograniczenia: pomiar to 204 zdania SIB-200 w każdym języku (średnia tokenów na słowo); mały tokenizer wyuczony
+na jednym języku bywa świetny w nim, a słaby w innych, więc wynik nie mówi, który model jest mądrzejszy; słowa
+w różnych językach mają różną długość, dlatego porównania między językami są przybliżone; jeden rodzaj tekstu
+(wiadomości); dla modeli przez API liczba tokenów pochodzi od dostawcy.
+
+Linki: [strona](https://huggingface.co/spaces/adegier/ile-tokenow-kosztuje-jezyk) ·
+[dane](https://huggingface.co/datasets/adegier/tokenizer-fertility-pl) ·
+[kod](https://github.com/adgr3/tokenizer-tax-pl) · [arXiv 2605.24718](https://arxiv.org/abs/2605.24718)
+
+**English.** The interactive page `web/ile-tokenow/index.html` (live: https://huggingface.co/spaces/adegier/ile-tokenow-kosztuje-jezyk)
+lets you pick a language, a text length and a tokenizer group; it shows tokens per word and the estimated token count.
+`web/ile-tokenow/build_data.py` builds the page data only from `results/tables/`, and `tests/test_web_data.py`
+checks every number against those tables (52 tokenizers × 25 languages = 1300 values).
+
+Results in five sentences (source: `results/tables/agg_languages.csv` and `results/tables/agg_tokenizers.csv`):
+
+1. Polish costs on average **2.44 tokens per word**, i.e. **1.72×** as much as English (1.57); that is 11th of 25 languages.
+2. Cheapest are English (1.57), Spanish (1.85) and French (1.95); most expensive are Bulgarian (4.00), Ukrainian (4.63) and Greek (5.47).
+3. For Polish the most economical tokenizers are polish-gpt2 (1.46), APT3 1B (Azurro) (1.51) and SlayerLab Polish BPE 32k (1.57).
+4. The most tokens for Polish come from Konrad 456 (4.40), Slayer149 (3.84) and GPT-2 (3.73) — the most expensive is 3.0× the cheapest.
+5. The page shows those same numbers for every language/tokenizer pair; the only browser-side calculation is multiplying tokens per word by the text length you enter.
+
+To rebuild: run the two commands above, then open `web/ile-tokenow/index.html`.
+
+Limitations: the measurement is 204 SIB-200 sentences per language (mean tokens per word); a small tokenizer trained
+on one language can be excellent there and poor elsewhere, so this does not say which model is smarter; words differ
+in length between languages, so cross-language comparisons are approximate; one text type only (news); for API models
+the token count comes from the provider.
+
+Links: [page](https://huggingface.co/spaces/adegier/ile-tokenow-kosztuje-jezyk) ·
+[data](https://huggingface.co/datasets/adegier/tokenizer-fertility-pl) ·
+[code](https://github.com/adgr3/tokenizer-tax-pl) · [arXiv 2605.24718](https://arxiv.org/abs/2605.24718)
+
 ## Ograniczenia
 
 - Jeden rodzaj tekstu w porównaniu 25 języków (wiadomości, SIB-200/FLORES); inne rodzaje tylko dla polskiego.

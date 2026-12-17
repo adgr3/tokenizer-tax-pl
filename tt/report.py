@@ -1,6 +1,6 @@
 """Krok 10: raport i pliki do publikacji. Wszystkie liczby biorą się z results/ (nic nie wpisujemy ręcznie).
 
-    python -m tt.report --author "Artur ..." --hf adegier/tokenizer-fertility-pl --gh adgr3/tokenizer-tax-pl
+    python -m tt.report --author adgr3 --hf adegier/tokenizer-fertility-pl --gh adgr3/tokenizer-tax-pl
 
 Tworzy:
   README.md                         raport + jak odtworzyć (strona główna repo GitHub)

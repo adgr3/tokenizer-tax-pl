@@ -1,6 +1,6 @@
 """Krok 10: raport i pliki do publikacji. Wszystkie liczby biorą się z results/ (nic nie wpisujemy ręcznie).
 
-    python -m tt.report --author "Artur ..." --hf adegier/tokenizer-fertility-pl --gh adgr3/tokenizer-tax-pl
+    python -m tt.report --author adgr3 --hf adegier/tokenizer-fertility-pl --gh adgr3/tokenizer-tax-pl
 
 Tworzy:
   README.md                         raport + jak odtworzyć (strona główna repo GitHub)
@@ -28,6 +28,12 @@ def f(x, d=2):
     return f"{x:.{d}f}".replace(".", ",")
 
 
+def tax_vs_en_note(mean_pl: float, mean_en: float, n_tokenizers: int) -> str:
+    """Wyjaśnienie do „× tyle co angielski”: to średnia ilorazów, a iloraz średnich jest inny."""
+    return (f"średnia ilorazów dla {n_tokenizers} tokenizerów; "
+            f"iloraz średnich {f(mean_pl)}/{f(mean_en)} = {f(mean_pl / mean_en)}")
+
+
 def md_table(df: pd.DataFrame, cols: dict, digits: dict | None = None) -> str:
     digits = digits or {}
     head = "| " + " | ".join(cols.values()) + " |\n|" + "|".join("---" for _ in cols) + "|\n"
@@ -53,6 +59,7 @@ def build(args) -> dict:
     agg_origin = pd.read_csv(t / "agg_origin.csv", index_col=0)
     agg_vocab = pd.read_csv(t / "agg_vocab.csv", index_col=0)
     pl = s["polish"]
+    en_mean = agg_lang.loc["eng_Latn", "mean"] if "eng_Latn" in agg_lang.index else float("nan")
     cal = s.get("calibration")
     sp = s.get("api_spend") or {}
     today = date.today().isoformat()
@@ -68,7 +75,8 @@ def build(args) -> dict:
     other_origin = agg_tok[agg_tok["origin"] != "Polska"]["pl"].mean()
     bullets = [
         f"**Polski** kosztuje średnio **{f(pl['mean'])} tokenu na słowo**, czyli **{f(pl['tax_vs_en'])}×** tyle co angielski "
-        f"(miejsce {pl['rank_of_25']} z 25 języków). Rozrzut między tokenizerami jest duży: od {f(pl['min'])} "
+        f"({tax_vs_en_note(pl['mean'], en_mean, s['n_unique_llm'])}; miejsce {pl['rank_of_25']} z 25 języków). "
+        f"Rozrzut między tokenizerami jest duży: od {f(pl['min'])} "
         f"({lab(pl['min_tokenizer'])}) do {f(pl['max'])} ({lab(pl['max_tokenizer'])}).",
         f"Najtaniej wychodzą: {best}. Najdrożej: {worst}.",
         f"Po rodzinach językowych (ile razy drożej niż angielski): {fams}.",
@@ -391,7 +399,7 @@ Dane: https://huggingface.co/datasets/{args.hf} (plik data/nergal_encoders.csv).
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--author", default="ArtSmol")
+    ap.add_argument("--author", default="adgr3")
     ap.add_argument("--hf", default="adegier/tokenizer-fertility-pl")
     ap.add_argument("--gh", default="adgr3/tokenizer-tax-pl")
     build(ap.parse_args(argv))

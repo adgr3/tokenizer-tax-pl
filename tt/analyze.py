@@ -270,7 +270,7 @@ def main(argv=None) -> int:
     print(f"Tokenizery: {summary['n_tokenizers_measured']} zmierzonych, {summary['n_unique_llm']} unikalnych LLM, "
           f"{summary['n_encoders']} enkoderów, aliasy: {len(aliases)}")
     print(f"Polski: średnio {summary['polish']['mean']} tok./słowo, miejsce {summary['polish']['rank_of_25']}/25, "
-          f"{summary['polish']['tax_vs_en']}× angielski")
+          f"{summary['polish']['tax_vs_en']}× angielski (średnia ilorazów tokenizerów)")
     return 0
 
 

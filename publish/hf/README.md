@@ -42,4 +42,4 @@ Zbiór zawiera wyłącznie pomiary; nie zawiera tekstów SIB-200 ani polish-dyna
 ## Cytowanie
 
 Ovcharov V., „The Tokenizer Tax Across 25 European Languages”, arXiv:2605.24718 (2026). Pierwsza polska wersja wykresu:
-Dariusz Ciba. Ten zbiór: ArtSmol, 2026-11-01.
+Dariusz Ciba. Ten zbiór: adgr3, 2026-11-01.

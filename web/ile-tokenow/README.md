@@ -1,5 +1,5 @@
 ---
-title: Ile tokenów kosztuje język
+title: Ile tokenów zajmuje tekst w różnych językach
 emoji: 🪙
 colorFrom: blue
 colorTo: gray
@@ -16,7 +16,7 @@ tags:
   - multilingual
 ---
 
-# Ile tokenów kosztuje język
+# Ile tokenów zajmuje tekst w różnych językach
 
 Interaktywne porównanie 52 tokenizerów w 25 językach europejskich. Wybierz język i długość tekstu, a zobaczysz, ile tokenów zużyje każdy model.
 

@@ -1,4 +1,4 @@
-"""Buduje dane strony „Ile tokenów kosztuje język” (index.html) z tabel w results/tables/.
+"""Buduje dane strony „Ile tokenów zajmuje tekst w różnych językach” (index.html) z tabel w results/tables/.
 
 Dane strony to stała `D` w index.html: lista 25 języków i 52 tokenizerów
 z tokenami na słowo. Wszystko pochodzi z plików wynikowych repo:

@@ -289,7 +289,7 @@ mieści jedno okno w porównaniu z polskimi enkoderami. To przybliżenie (bez zn
 | XLM-RoBERTa | 250002 | 1,82 | 280 | 2011 | 1,00 |
 | NERGAL (XLM-R) | 250004 | 1,82 | 280 | 2011 | 1,00 |
 
-## Strona „Ile tokenów kosztuje język”
+## Strona „Ile tokenów zajmuje tekst w różnych językach”
 
 **Polski.** Interaktywna strona `web/ile-tokenow/index.html` (opublikowana: https://huggingface.co/spaces/adegier/ile-tokenow-kosztuje-jezyk)
 pozwala wybrać język, długość tekstu i grupę tokenizerów, a pokazuje tokeny na słowo i szacowaną liczbę tokenów.

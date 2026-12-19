@@ -16,8 +16,8 @@ Autor: adgr3. Data: 2026-11-01. Dane: [Hugging Face](https://huggingface.co/data
 - Po rodzinach językowych (ile razy drożej niż angielski): romańskie 1,33×, germańskie 1,39×, celtyckie 1,76×, słowiańskie 2,05×, ugrofińskie 2,24×, bałtyckie 2,27×, semickie 2,41×, grecki 3,40×.
 - Najlepsze tokenizery dla polskiego: polish-gpt2 (1,46), APT3 1B (Azurro) (1,51), SlayerLab Polish BPE 32k (1,57); najsłabsze: GPT-2 (3,73), Slayer149 (3,84), Konrad 456 (4,40).
 - Tokenizery polskich modeli: średnio 2,36 tok./słowo po polsku; pozostałe: 2,48.
-- Wielkość słownika a polski: korelacja rang Spearmana -0,18 (dla angielskiego -0,66). Wartość ujemna = większy słownik, mniej tokenów.
-- Ranking tokenizerów jest między językami stabilny: średnia korelacja rang 0,85. Polskiemu najbliżej rankingiem do: słoweński, najdalej: angielski.
+- Wielkość słownika a polski: korelacja rang Spearmana −0,18 (dla angielskiego −0,66). Wartość ujemna = większy słownik, mniej tokenów.
+- Ranking tokenizerów jest stabilny między językami: średnia korelacja rang 0,85. Najbliżej rankingiem jest mu do słoweńskiego, najdalej do angielskiego.
 - Polski na różnych rodzajach tekstu: zgodność rankingu z SIB-200 (Spearman): Artykuły naukowe 0,96, Dyskusje Wikipedii (forum) 0,99, Dziennik Ustaw 0,96, Global Voices (blogi) 0,97, Komisje sejmowe 0,99, Prawo UE (EUR-Lex) 0,89, Przetargi publiczne (TED) 0,99, Stenogramy Sejmu 0,99, Wikinews (prasa) 0,99, Wikipedia 0,99, Wolne Lektury 0,98, gov.pl (administracja) 1,00.
 - Modele przez API z tokenizerem identycznym jak lokalny: GPT-4.1 nano (kontrola) = GPT-4o (o200k).
 <!-- tt:gen:end naglowek -->

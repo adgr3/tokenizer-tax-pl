@@ -1,10 +1,11 @@
+<!-- tt:gen:start naglowek -->
 # Podatek tokenowy: ile tokenów na jedno słowo w 25 językach
 
 Replikacja wykresu z pracy [arXiv 2605.24718](https://arxiv.org/abs/2605.24718) („The Tokenizer Tax Across 25 European
 Languages”) dla polskich modeli (PLLuM, Bielik, Slayer1B i inne) i rozszerzenie z analizą w agregacie: języki, rodziny językowe,
-grupy tokenizerów. Zmierzono 70 pozycji: 59 modeli LLM lokalnie, 7 przez API (w tym 1 kontrolny)
-i 4 tokenizery enkoderów (NERGAL i porównanie). Po odrzuceniu 14 aliasów (ten sam tokenizer co inny model)
-zostają **52 unikalne tokenizery LLM**.
+grupy tokenizerów. Zmierzono 70 pozycji: 66 wpisów modeli językowych (59 lokalnie,
+7 przez API, w tym 1 kontrolny) i 4 tokenizery enkoderów (NERGAL i porównanie).
+Po odrzuceniu 14 aliasów (ten sam tokenizer co inny model) zostają **unikalne tokenizery LLM: 52**.
 
 Autor: adgr3. Data: 2026-11-01. Dane: [Hugging Face](https://huggingface.co/datasets/adegier/tokenizer-fertility-pl). Kod: [GitHub](https://github.com/adgr3/tokenizer-tax-pl).
 
@@ -19,6 +20,7 @@ Autor: adgr3. Data: 2026-11-01. Dane: [Hugging Face](https://huggingface.co/data
 - Ranking tokenizerów jest między językami stabilny: średnia korelacja rang 0,85. Polskiemu najbliżej rankingiem do: słoweński, najdalej: angielski.
 - Polski na różnych rodzajach tekstu: zgodność rankingu z SIB-200 (Spearman): Artykuły naukowe 0,96, Dyskusje Wikipedii (forum) 0,99, Dziennik Ustaw 0,96, Global Voices (blogi) 0,97, Komisje sejmowe 0,99, Prawo UE (EUR-Lex) 0,89, Przetargi publiczne (TED) 0,99, Stenogramy Sejmu 0,99, Wikinews (prasa) 0,99, Wikipedia 0,99, Wolne Lektury 0,98, gov.pl (administracja) 1,00.
 - Modele przez API z tokenizerem identycznym jak lokalny: GPT-4.1 nano (kontrola) = GPT-4o (o200k).
+<!-- tt:gen:end naglowek -->
 
 ### Co z tego wynika
 
@@ -59,6 +61,7 @@ a w Grok 4.1 Fast 0,00037 USD.
   (Gemma 4, LFM2.5) chwilowo przeciążone u dostawców (HTTP 429) — do ponowienia kolejnego dnia.
 - Amazon Nova: brak w katalogu AIHubMix.
 
+<!-- tt:gen:start raport -->
 ![Replikacja](charts/01_replikacja.png)
 
 ## Metoda
@@ -67,7 +70,7 @@ a w Grok 4.1 Fast 0,00037 USD.
   (24 języki UE i ukraiński — zestaw z pracy). Zdania sklejone w bloki po ok. 6000 znaków.
 - Miara: **tokeny na słowo**, słowo = ciąg znaków rozdzielony spacjami; wynik = średnia po blokach (jak w pracy).
   Tokeny liczone bez znaczników specjalnych (BOS/EOS).
-- Tokenizery otwarte: liczone lokalnie (pobrany tylko tokenizer, bez wag modelu). Przez API: AIHubMix — modele z ceną wejścia ≤ 0,20 USD/1 mln tokenów, 5 bloków na język (wyjątek: Grok 4.7, zob. wyżej). Błąd próbkowania przy 5 blokach, sprawdzony na 63 tokenizerach lokalnych: maks. 0,042 tokenu na słowo; w językach z 6 blokami średnio 0,006 (języki z 5 blokami są liczone w całości). Przez OpenRouter nie zmierzono w tej wersji żadnego modelu. Wydano 0,3973 USD.
+- Tokenizery otwarte: liczone lokalnie (pobrany tylko tokenizer, bez wag modelu). Przez API: AIHubMix — modele z ceną wejścia ≤ 0,20 USD/1 mln tokenów, 5 bloków na język (wyjątek: Grok 4.7, zob. wyżej). Błąd próbkowania przy 5 blokach, sprawdzony na 63 tokenizerach lokalnych: maks. 0,042 tokenu na słowo; w językach z 6 blokami średnio 0,006 (języki z najwyżej 5 blokami są liczone w całości). Przez OpenRouter nie zmierzono w tej wersji żadnego modelu. Wydano 0,3973 USD.
 - Jeden tokenizer = jedna kolumna w agregatach. Modele dzielące tokenizer (identyczne wyniki na tekstach kontrolnych)
   są aliasami; polskie modele z polecenia zostają w tabeli replikacji z dopiskiem „= …”.
 - Kalibracja: Na 150 parach (tokenizer × język) średnia różnica wobec danych autora pracy to **0,014** tokenu na słowo, maksymalna 0,068 → kalibracja zaliczona.
@@ -335,3 +338,4 @@ python -m tt.analyze && python -m tt.charts && python -m tt.report
 ```
 
 Wyniki surowe: `results/local/`, `results/apisum/`, tabele: `results/tables/`, liczby raportu: `results/summary.json`.
+<!-- tt:gen:end raport -->

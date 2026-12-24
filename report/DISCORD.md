@@ -1,4 +1,4 @@
-**Podatek tokenowy — replikacja dla polskich modeli + agregat (52 tokenizerów, 25 języków)**
+**Podatek tokenowy — replikacja dla polskich modeli + agregat (unikalne tokenizery: 52, języki: 25)**
 
 • Polski kosztuje średnio 2,44 tokenu na słowo, czyli średnio 1,72× tyle co angielski (średnia ilorazów dla 52 tokenizerów; iloraz średnich 2,44/1,57 = 1,55; miejsce 11 z 25 języków). Rozrzut między tokenizerami jest duży: od 1,46 (polish-gpt2) do 4,40 (Konrad 456).
 • Najtaniej wychodzą: angielski (1,57), hiszpański (1,85), francuski (1,95). Najdrożej: bułgarski (4,00), ukraiński (4,63), grecki (5,47).

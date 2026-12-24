@@ -2,7 +2,8 @@
 
     PYTHONUTF8=1 python tests/test_report_idempotent.py
 
-Pracuje na kopii results/, charts/, publish/ i README.md w katalogu tymczasowym.
+Sprawdza README.md oraz pliki tekstowe w report/ i publish/.
+Pracuje na kopii results/, charts/, publish/, report/ i README.md w katalogu tymczasowym.
 """
 from __future__ import annotations
 
@@ -27,6 +28,16 @@ def snapshot(work: Path) -> dict[str, bytes]:
     return {p.relative_to(work).as_posix(): p.read_bytes() for p in sorted(work.rglob("*")) if p.is_file()}
 
 
+MARKED = ["README.md", "report/DISCORD.md", "publish/hf/README.md",
+          "publish/bench_team/tokenizer-fertility/README.md",
+          "publish/bench_team/tokenizer-fertility/RECIPE.md", "publish/nergal/KOMENTARZ.md"]
+NOTE = "\nDopisek ręczny, który ma zostać.\n"
+
+
+def lf(data: bytes) -> bytes:
+    return data.replace(b"\r\n", b"\n")
+
+
 def check(ok: bool, msg: str) -> None:
     if not ok:
         print("BŁĄD: " + msg)
@@ -38,21 +49,27 @@ def main() -> None:
         work = Path(tmp)
         for d in ("results", "charts", "publish", "report"):
             shutil.copytree(ROOT / d, work / d)
+        shutil.copy(ROOT / "README.md", work / "README.md")
         readme = work / "README.md"
-        original = (ROOT / "README.md").read_text(encoding="utf-8")
-        readme.write_text(original + "\n" + MANUAL, encoding="utf-8")
+        expected = {}
+        for rel in MARKED:
+            path = work / rel
+            data = lf((ROOT / rel).read_bytes())
+            expected[rel] = data + (MANUAL if rel == "README.md" else NOTE).encode("utf-8")
+            path.write_bytes(expected[rel])
         extra = work / "publish" / "bench_team" / "tokenizer-fertility" / "reczny.txt"
         extra.write_text("plik dodany ręcznie", encoding="utf-8")
 
         r = run(work)
         check(r.returncode == 0, r.stderr[-2000:])
         first = snapshot(work)
-        text = readme.read_text(encoding="utf-8")
-        check(text == original + "\n" + MANUAL,
-              "README z repozytorium różni się od wyniku generatora (albo zniknął tekst ręczny)")
+        for rel in MARKED:
+            check((work / rel).read_bytes() == expected[rel],
+                  f"{rel} z repozytorium różni się od wyniku generatora (albo zniknął tekst ręczny)")
         check(extra.exists(), "generator skasował ręcznie dodany plik w publish/")
+        text = readme.read_text(encoding="utf-8")
         for phrase in ("66 wpisów modeli językowych", "4 tokenizery enkoderów", "unikalne tokenizery LLM: 52",
-                       "Przez OpenRouter nie zmierzono", "Data: 2026-11-01."):
+                       "Przez OpenRouter nie zmierzono", "Data: 2026-11-01.", "## Strona „Ile tokenów zajmuje"):
             check(phrase in text, f"brak w README: {phrase}")
 
         r = run(work)
@@ -61,11 +78,15 @@ def main() -> None:
         changed = sorted(k for k in first.keys() | second.keys() if first.get(k) != second.get(k))
         check(not changed, f"drugie uruchomienie zmieniło pliki: {changed}")
 
-        readme.write_text("# README bez znaczników\n", encoding="utf-8")
-        before = snapshot(work)
-        r = run(work)
-        check(r.returncode != 0, "bez znaczników generator powinien odmówić")
-        check(snapshot(work) == before, "bez znaczników generator mimo to coś zapisał")
+        for rel in MARKED:
+            path = work / rel
+            keep = path.read_bytes()
+            path.write_text("# plik bez znaczników\n", encoding="utf-8")
+            before = snapshot(work)
+            r = run(work)
+            check(r.returncode != 0, f"{rel} bez znaczników: generator powinien odmówić")
+            check(snapshot(work) == before, f"{rel} bez znaczników: generator mimo to coś zapisał")
+            path.write_bytes(keep)
 
     print("TEST OK: teksty ręczne zostają, drugie uruchomienie nic nie zmienia, bez znaczników nic nie jest nadpisywane")
 

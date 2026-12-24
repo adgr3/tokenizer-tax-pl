@@ -1,3 +1,4 @@
+<!-- tt:gen:start bench -->
 # Tokeny na słowo: Slayer 1B i modele odniesienia
 
 Analiza pomocnicza (nie benchmark): ile tokenów na słowo i bajtów UTF-8 na token mają tokenizery Slayera 1B, pięciu
@@ -22,3 +23,4 @@ Po co zespołowi:
 Pełny raport, kalibracja i kod: https://github.com/adgr3/tokenizer-tax-pl. Dane: https://huggingface.co/datasets/adegier/tokenizer-fertility-pl.
 Wartości to pomiar deterministyczny (bez losowania pytań); SE podane w `results/fertility_long.csv` to rozrzut między
 blokami tekstu.
+<!-- tt:gen:end bench -->

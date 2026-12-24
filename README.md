@@ -11,9 +11,9 @@ Autor: adgr3. Data: 2026-11-01. Dane: [Hugging Face](https://huggingface.co/data
 
 ## Najważniejsze wnioski
 
-- **Polski** kosztuje średnio **2,44 tokenu na słowo**, czyli średnio **1,72×** tyle co angielski (średnia ilorazów dla 52 tokenizerów; iloraz średnich 2,44/1,57 = 1,55; miejsce 11 z 25 języków). Rozrzut między tokenizerami jest duży: od 1,46 (polish-gpt2) do 4,40 (Konrad 456).
-- Najtaniej wychodzą: angielski (1,57), hiszpański (1,85), francuski (1,95). Najdrożej: bułgarski (4,00), ukraiński (4,63), grecki (5,47).
-- Po rodzinach językowych (ile razy drożej niż angielski): romańskie 1,33×, germańskie 1,39×, celtyckie 1,76×, słowiańskie 2,05×, ugrofińskie 2,24×, bałtyckie 2,27×, semickie 2,41×, grecki 3,40×.
+- **Polski** tekst to średnio **2,44 tokenu na słowo**, czyli średnio **1,72×** tyle co angielski (średnia ilorazów dla 52 tokenizerów; iloraz średnich 2,44/1,57 = 1,55; miejsce 11 z 25 języków). Rozrzut między tokenizerami jest duży: od 1,46 (polish-gpt2) do 4,40 (Konrad 456).
+- Najmniej tokenów na słowo wymagają: angielski (1,57), hiszpański (1,85), francuski (1,95). Najwięcej: bułgarski (4,00), ukraiński (4,63), grecki (5,47).
+- Po rodzinach językowych (ile razy więcej tokenów na słowo niż angielski): romańskie 1,33×, germańskie 1,39×, celtyckie 1,76×, słowiańskie 2,05×, ugrofińskie 2,24×, bałtyckie 2,27×, semickie 2,41×, grecki 3,40×.
 - Najlepsze tokenizery dla polskiego: polish-gpt2 (1,46), APT3 1B (Azurro) (1,51), SlayerLab Polish BPE 32k (1,57); najsłabsze: GPT-2 (3,73), Slayer149 (3,84), Konrad 456 (4,40).
 - Tokenizery polskich modeli: średnio 2,36 tok./słowo po polsku; pozostałe: 2,48.
 - Wielkość słownika a polski: korelacja rang Spearmana −0,18 (dla angielskiego −0,66). Wartość ujemna = większy słownik, mniej tokenów.
@@ -26,7 +26,7 @@ Autor: adgr3. Data: 2026-11-01. Dane: [Hugging Face](https://huggingface.co/data
 
 *To wnioski autora na podstawie liczb z raportu, nie osobny pomiar.*
 
-Polski tekst kosztuje średnio 1,72× tyle tokenów co angielski, ale to średnia ilorazów dla 52 tokenizerów: iloraz średnich (2,44 wobec 1,57 tokenu na słowo) to 1,55. To więcej niż w językach
+Polski tekst to średnio 1,72× tyle tokenów co angielski. Jest to średnia ilorazów dla 52 tokenizerów; iloraz średnich (2,44 wobec 1,57 tokenu na słowo) to 1,55. To więcej niż w językach
 romańskich i germańskich, ale mniej niż w bałtyckich, ugrofińskich czy w greckim. Przy wyborze modelu do polskich
 zastosowań bardziej liczy się to, na czym tokenizer był uczony, niż wielkość słownika: najoszczędniejsze są tokenizery
 uczone na polskim (polish-gpt2 1,46, APT3 1,51, Bielik 4.5B v3 1,63, Slayer1B 1,66) przy słowniku ok. 32–50 tys.,
@@ -47,7 +47,7 @@ Na tych samych blokach tekstu Grok 4.7 koduje angielski i hiszpański prawie tak
 narzutu szablonu czatu, 4 wobec 168 tokenów, Grok 4.7 ma na tych blokach o 1–3% więcej tokenów). W innych językach
 różnica się zmienia: po polsku Grok 4.7 zużywa ok. 10% więcej tokenów (2,07 wobec 1,88 na tym samym bloku), po czesku
 i bułgarsku wyraźnie mniej. To znaczy, że xAI zmieniło tokenizer między generacjami, a dla polskiego nowa wersja jest
-nieco mniej oszczędna. Razem z dziesięciokrotnie wyższą ceną 1000 polskich słów kosztuje w Grok 4.7 0,0041 USD,
+nieco mniej oszczędna. Cena za token jest dziesięć razy wyższa, więc 1000 polskich słów kosztuje w Grok 4.7 0,0041 USD,
 a w Grok 4.1 Fast 0,00037 USD.
 
 ### Modele przez API, których nie zmierzono
@@ -68,6 +68,8 @@ a w Grok 4.1 Fast 0,00037 USD.
 
 - Tekst: [SIB-200](https://huggingface.co/datasets/Davlan/sib200), split testowy, 204 te same zdania w 25 językach
   (24 języki UE i ukraiński — zestaw z pracy). Zdania sklejone w bloki po ok. 6000 znaków.
+- Skróty: LLM to duży model językowy; API to dostęp do modelu przez sieć; SIB-200 to wielojęzyczny zbiór zdań;
+  PL i EN to polski i angielski; „× ang.” to ile razy więcej tokenów na słowo niż po angielsku.
 - Miara: **tokeny na słowo**, słowo = ciąg znaków rozdzielony spacjami; wynik = średnia po blokach (jak w pracy).
   Tokeny liczone bez znaczników specjalnych (BOS/EOS).
 - Tokenizery otwarte: liczone lokalnie (pobrany tylko tokenizer, bez wag modelu). Przez API: AIHubMix — modele z ceną wejścia ≤ 0,20 USD/1 mln tokenów, 5 bloków na język (wyjątek: Grok 4.7, zob. wyżej). Błąd próbkowania przy 5 blokach, sprawdzony na 63 tokenizerach lokalnych: maks. 0,042 tokenu na słowo; w językach z 6 blokami średnio 0,006 (języki z najwyżej 5 blokami są liczone w całości). Przez OpenRouter nie zmierzono w tej wersji żadnego modelu. Wydano 0,3973 USD.
@@ -288,6 +290,7 @@ mieści jedno okno w porównaniu z polskimi enkoderami. To przybliżenie (bez zn
 | HerBERT | 50000 | 1,42 | 360 | 2585 | 0,78 |
 | XLM-RoBERTa | 250002 | 1,82 | 280 | 2011 | 1,00 |
 | NERGAL (XLM-R) | 250004 | 1,82 | 280 | 2011 | 1,00 |
+<!-- tt:gen:end raport -->
 
 ## Strona „Ile tokenów zajmuje tekst w różnych językach”
 
@@ -298,7 +301,7 @@ porównuje z tymi tabelami każdą liczbę (52 tokenizery × 25 języków = 1300
 
 Wyniki w pięciu zdaniach (źródło: `results/tables/agg_languages.csv` i `results/tables/agg_tokenizers.csv`):
 
-1. Polski kosztuje średnio **2,44 tokenu na słowo**, czyli **1,72×** tyle co angielski (1,57); to 11. miejsce z 25 języków.
+1. Polski tekst to średnio **2,44 tokenu na słowo**, czyli **1,72×** tyle co angielski; 1,72 to średnia ilorazów dla 52 tokenizerów, a iloraz średnich 2,44/1,57 = 1,55. To 11. miejsce z 25 języków.
 2. Najtaniej wypadają angielski (1,57), hiszpański (1,85) i francuski (1,95), a najdrożej bułgarski (4,00), ukraiński (4,63) i grecki (5,47).
 3. Po polsku najoszczędniejsze są polish-gpt2 (1,46), APT3 1B (Azurro) (1,51) i SlayerLab Polish BPE 32k (1,57).
 4. Najwięcej tokenów po polsku zużywają Konrad 456 (4,40), Slayer149 (3,84) i GPT-2 (3,73) — stosunek najdroższego do najtańszego to 3,0×.
@@ -329,7 +332,7 @@ checks every number against those tables (52 tokenizers × 25 languages = 1300 v
 
 Results in five sentences (source: `results/tables/agg_languages.csv` and `results/tables/agg_tokenizers.csv`):
 
-1. Polish costs on average **2.44 tokens per word**, i.e. **1.72×** as much as English (1.57); that is 11th of 25 languages.
+1. Polish costs on average **2.44 tokens per word**, i.e. **1.72×** as much as English on average; 1.72 is the mean of the 52 per-tokenizer ratios, while the ratio of means is 2.44/1.57 = 1.55. That is 11th of 25 languages.
 2. Cheapest are English (1.57), Spanish (1.85) and French (1.95); most expensive are Bulgarian (4.00), Ukrainian (4.63) and Greek (5.47).
 3. For Polish the most economical tokenizers are polish-gpt2 (1.46), APT3 1B (Azurro) (1.51) and SlayerLab Polish BPE 32k (1.57).
 4. The most tokens for Polish come from Konrad 456 (4.40), Slayer149 (3.84) and GPT-2 (3.73) — the most expensive is 3.0× the cheapest.
@@ -346,6 +349,7 @@ Links: [page](https://huggingface.co/spaces/adegier/ile-tokenow-kosztuje-jezyk) 
 [data](https://huggingface.co/datasets/adegier/tokenizer-fertility-pl) ·
 [code](https://github.com/adgr3/tokenizer-tax-pl) · [arXiv 2605.24718](https://arxiv.org/abs/2605.24718)
 
+<!-- tt:gen:start raport_koniec -->
 ## Ograniczenia
 
 - Jeden rodzaj tekstu w porównaniu 25 języków (wiadomości, SIB-200/FLORES); inne rodzaje tylko dla polskiego.
@@ -395,4 +399,4 @@ python -m tt.analyze && python -m tt.charts && python -m tt.report
 ```
 
 Wyniki surowe: `results/local/`, `results/apisum/`, tabele: `results/tables/`, liczby raportu: `results/summary.json`.
-<!-- tt:gen:end raport -->
+<!-- tt:gen:end raport_koniec -->

@@ -3,13 +3,16 @@
     python -m tt.report --author adgr3 --hf adegier/tokenizer-fertility-pl --gh adgr3/tokenizer-tax-pl
 
 Tworzy:
-  README.md                         raport + jak odtworzyć (strona główna repo GitHub); generator podmienia tylko
-                                    treść między znacznikami <!-- tt:gen:start … --> i <!-- tt:gen:end … -->,
-                                    reszta pliku (teksty ręczne) zostaje
+  README.md                         raport + jak odtworzyć (strona główna repo GitHub)
   report/DISCORD.md                 krótka wersja do wklejenia
   publish/hf/                       karta zbioru danych + CSV do wgrania na Hugging Face
   publish/bench_team/tokenizer-fertility/   paczka dla Bench Team (do ewentualnego PR, po zgodzie zespołu)
   publish/nergal/KOMENTARZ.md       krótka notatka dla autora NERGAL-a (zakładka Community)
+
+W plikach tekstowych (.md) generator podmienia tylko treść między znacznikami
+<!-- tt:gen:start … --> i <!-- tt:gen:end … -->; reszta (poprawki i dopiski ręczne) zostaje.
+Dane CSV i wykresy w publish/ są kopiami results/ i charts/, więc są nadpisywane.
+Wklejając DISCORD.md lub KOMENTARZ.md, pomiń linie ze znacznikami.
 """
 from __future__ import annotations
 
@@ -27,7 +30,7 @@ LANG = {lang["code"]: lang["pl"] for lang in languages()}
 def f(x, d=2):
     if x is None or (isinstance(x, float) and x != x):
         return "—"
-    return f"{x:.{d}f}".replace(".", ",")
+    return f"{x:.{d}f}".replace(".", ",").replace("-", "−")
 
 
 def tax_vs_en_note(mean_pl: float, mean_en: float, n_tokenizers: int) -> str:
@@ -98,20 +101,44 @@ def marker(kind: str, name: str) -> str:
     return f"<!-- tt:gen:{kind} {name} -->"
 
 
-def write_readme(path: Path, blocks: dict[str, str]) -> None:
-    """Zapisuje bloki generatora między znacznikami; wszystko poza nimi zostaje bez zmian."""
-    wrap = {n: f"{marker('start', n)}\n{body.strip()}\n{marker('end', n)}" for n, body in blocks.items()}
+def check_markers(path: Path, names) -> None:
+    """Przerywa, gdy istniejący plik nie ma dokładnie jednej pary znaczników dla każdego bloku."""
     if not path.exists():
-        path.write_text("\n\n".join(wrap.values()) + "\n", encoding="utf-8")
         return
     text = path.read_text(encoding="utf-8")
-    for name, block in wrap.items():
+    for name in names:
         start, end = marker("start", name), marker("end", name)
         if text.count(start) != 1 or text.count(end) != 1 or text.index(start) > text.index(end):
             raise SystemExit(f"{path}: brak pary znaczników {start} … {end} (dokładnie po jednym). "
                              "Niczego nie nadpisuję.")
-        text = text[:text.index(start)] + block + text[text.index(end) + len(end):]
-    path.write_text(text, encoding="utf-8")
+
+
+def write_marked(path: Path, blocks: dict[str, str], prefix: str = "", suffix: str = "") -> None:
+    """Zapisuje bloki generatora między znacznikami; wszystko poza nimi zostaje bez zmian.
+
+    prefix i suffix to tekst poza znacznikami; trafia do pliku tylko przy jego tworzeniu.
+    """
+    wrap = {n: f"{marker('start', n)}\n{body.strip()}\n{marker('end', n)}" for n, body in blocks.items()}
+    if not path.exists():
+        text = prefix + "\n\n".join(wrap.values()) + "\n" + suffix
+    else:
+        check_markers(path, wrap)
+        text = path.read_text(encoding="utf-8")
+        for name, block in wrap.items():
+            start, end = marker("start", name), marker("end", name)
+            text = text[:text.index(start)] + block + text[text.index(end) + len(end):]
+    path.write_text(text, encoding="utf-8", newline="\n")
+
+
+# pliki tekstowe generatora i nazwy ich bloków
+MARKED = {
+    "README.md": ("naglowek", "raport", "raport_koniec"),
+    "report/DISCORD.md": ("discord",),
+    "publish/hf/README.md": ("karta",),
+    "publish/bench_team/tokenizer-fertility/README.md": ("bench",),
+    "publish/bench_team/tokenizer-fertility/RECIPE.md": ("przepis",),
+    "publish/nergal/KOMENTARZ.md": ("nergal",),
+}
 
 
 def build(args) -> dict:
@@ -131,12 +158,9 @@ def build(args) -> dict:
     sp = s.get("api_spend") or {}
     measured = data_date()
     # sprawdzamy znaczniki przed zapisem jakiegokolwiek pliku
+    for rel, names in MARKED.items():
+        check_markers(WORK / rel, names)
     readme = WORK / "README.md"
-    if readme.exists():
-        text = readme.read_text(encoding="utf-8")
-        for name in ("naglowek", "raport"):
-            if text.count(marker("start", name)) != 1 or text.count(marker("end", name)) != 1:
-                raise SystemExit(f"{readme}: brak znaczników tt:gen dla bloku „{name}”. Niczego nie nadpisuję.")
     enc = long[long["group"] == "encoder"].drop_duplicates("tokenizer")
     n_llm = s["n_tokenizers_measured"] - s["n_encoders"]
     n_llm_local = s["n_local"] - int((enc["method"] == "local").sum())
@@ -155,12 +179,12 @@ def build(args) -> dict:
     pol_origin = agg_origin.loc["Polska", "pl"] if "Polska" in agg_origin.index else None
     other_origin = agg_tok[agg_tok["origin"] != "Polska"]["pl"].mean()
     bullets = [
-        f"**Polski** kosztuje średnio **{f(pl['mean'])} tokenu na słowo**, czyli średnio **{f(pl['tax_vs_en'])}×** tyle co angielski "
+        f"**Polski** tekst to średnio **{f(pl['mean'])} tokenu na słowo**, czyli średnio **{f(pl['tax_vs_en'])}×** tyle co angielski "
         f"({tax_vs_en_note(pl['mean'], en_mean, s['n_unique_llm'])}; miejsce {pl['rank_of_25']} z 25 języków). "
         f"Rozrzut między tokenizerami jest duży: od {f(pl['min'])} "
         f"({lab(pl['min_tokenizer'])}) do {f(pl['max'])} ({lab(pl['max_tokenizer'])}).",
-        f"Najtaniej wychodzą: {best}. Najdrożej: {worst}.",
-        f"Po rodzinach językowych (ile razy drożej niż angielski): {fams}.",
+        f"Najmniej tokenów na słowo wymagają: {best}. Najwięcej: {worst}.",
+        f"Po rodzinach językowych (ile razy więcej tokenów na słowo niż angielski): {fams}.",
         f"Najlepsze tokenizery dla polskiego: {top_pl}; najsłabsze: {bottom_pl}.",
     ]
     if pol_origin is not None:
@@ -168,9 +192,9 @@ def build(args) -> dict:
     if s.get("vocab_vs_pl_spearman") is not None:
         bullets.append(f"Wielkość słownika a polski: korelacja rang Spearmana {f(s['vocab_vs_pl_spearman'])} "
                        f"(dla angielskiego {f(s['vocab_vs_en_spearman'])}). Wartość ujemna = większy słownik, mniej tokenów.")
-    bullets.append(f"Ranking tokenizerów jest między językami {'stabilny' if s['mean_rank_correlation_between_languages'] >= 0.7 else 'niestabilny'}: "
-                   f"średnia korelacja rang {f(s['mean_rank_correlation_between_languages'])}. Polskiemu najbliżej rankingiem do: "
-                   f"{LANG.get(pl['most_similar_language_ranking'])}, najdalej: {LANG.get(pl['least_similar_language_ranking'])}.")
+    bullets.append(f"Ranking tokenizerów jest {'stabilny' if s['mean_rank_correlation_between_languages'] >= 0.7 else 'niestabilny'} między językami: "
+                   f"średnia korelacja rang {f(s['mean_rank_correlation_between_languages'])}. Najbliżej rankingiem jest mu do "
+                   f"{LANG.get(pl['most_similar_language_ranking'])}ego, najdalej do {LANG.get(pl['least_similar_language_ranking'])}ego.")
     if s.get("polish_registers"):
         pr = s["polish_registers"]
         rho = ", ".join(f"{k} {f(v)}" for k, v in pr["spearman_vs_sib"].items())
@@ -262,6 +286,8 @@ Autor: {args.author}. Data: {measured}. Dane: [Hugging Face](https://huggingface
 
 - Tekst: [SIB-200](https://huggingface.co/datasets/Davlan/sib200), split testowy, 204 te same zdania w 25 językach
   (24 języki UE i ukraiński — zestaw z pracy). Zdania sklejone w bloki po ok. 6000 znaków.
+- Skróty: LLM to duży model językowy; API to dostęp do modelu przez sieć; SIB-200 to wielojęzyczny zbiór zdań;
+  PL i EN to polski i angielski; „× ang.” to ile razy więcej tokenów na słowo niż po angielsku.
 - Miara: **tokeny na słowo**, słowo = ciąg znaków rozdzielony spacjami; wynik = średnia po blokach (jak w pracy).
   Tokeny liczone bez znaczników specjalnych (BOS/EOS).
 - Tokenizery otwarte: liczone lokalnie (pobrany tylko tokenizer, bez wag modelu). {api_line}
@@ -319,8 +345,8 @@ NERGAL to XLM-RoBERTa-large z dwoma znacznikami; tnie tekst na okna do 512 token
 mieści jedno okno w porównaniu z polskimi enkoderami. To przybliżenie (bez znaczników specjalnych i bez nakładania okien).
 
 {img('09_nergal_enkodery.png', 'NERGAL')}
-{nergal_md or '_Brak danych._'}
-## Ograniczenia
+{nergal_md or '_Brak danych._'}"""
+    report_end = f"""## Ograniczenia
 
 - Jeden rodzaj tekstu w porównaniu 25 języków (wiadomości, SIB-200/FLORES); inne rodzaje tylko dla polskiego.
 - „Słowo” liczone po spacjach — języki z długimi złożeniami (fiński, węgierski, niemiecki) mają mniej, dłuższych słów.
@@ -358,7 +384,7 @@ python -m tt.analyze && python -m tt.charts && python -m tt.report
 
 Wyniki surowe: `results/local/`, `results/apisum/`, tabele: `results/tables/`, liczby raportu: `results/summary.json`.
 """
-    write_readme(readme, {"naglowek": head, "raport": report + repro})
+    write_marked(readme, {"naglowek": head, "raport": report, "raport_koniec": report_end + repro})
 
     discord = f"""**Podatek tokenowy — replikacja dla polskich modeli + agregat (unikalne tokenizery: {s['n_unique_llm']}, języki: 25)**
 
@@ -368,7 +394,7 @@ Kalibracja z danymi z pracy: średnio {f(cal['mean_abs'], 3) if cal else '—'} 
 Raport i kod: https://github.com/{args.gh} · dane: https://huggingface.co/datasets/{args.hf}
 """
     (WORK / "report").mkdir(exist_ok=True)
-    (WORK / "report" / "DISCORD.md").write_text(discord, encoding="utf-8")
+    write_marked(WORK / "report" / "DISCORD.md", {"discord": discord})
 
     # ---------- Hugging Face: karta zbioru + dane
     hf = WORK / "publish" / "hf"
@@ -384,7 +410,7 @@ Raport i kod: https://github.com/{args.gh} · dane: https://huggingface.co/datas
     (hf / "charts").mkdir(exist_ok=True)
     for n in charts:
         shutil.copy(CHARTS / n, hf / "charts" / n)
-    card = f"""---
+    front = """---
 license: cc-by-sa-4.0
 language: [pl, en, es, fr, pt, it, nl, de, da, sv, ro, ga, cs, sl, hr, bg, sk, uk, hu, et, lt, lv, fi, el, mt]
 pretty_name: Tokenizer fertility — Polish models and 25 European languages
@@ -401,7 +427,8 @@ configs:
     data_files: data/agg_languages.csv
 ---
 
-# Ile tokenów na jedno słowo — polskie modele i 25 języków europejskich
+"""
+    card = f"""# Ile tokenów na jedno słowo — polskie modele i 25 języków europejskich
 
 Pomiary „podatku tokenowego” (tokeny na słowo) dla {s['n_unique_llm']} unikalnych tokenizerów LLM i {s['n_encoders']}
 enkoderów na SIB-200 (split testowy, 25 języków), z replikacją arXiv 2605.24718 dla polskich modeli.
@@ -430,7 +457,7 @@ Zbiór zawiera wyłącznie pomiary; nie zawiera tekstów SIB-200 ani polish-dyna
 Ovcharov V., „The Tokenizer Tax Across 25 European Languages”, arXiv:2605.24718 (2026). Pierwsza polska wersja wykresu:
 Dariusz Ciba. Ten zbiór: {args.author}, {measured}.
 """
-    (hf / "README.md").write_text(card, encoding="utf-8")
+    write_marked(hf / "README.md", {"karta": card}, prefix=front)
 
     # ---------- Bench Team: paczka analizy (do PR dopiero po zgodzie zespołu na #bench-team)
     bt = WORK / "publish" / "bench_team" / "tokenizer-fertility"
@@ -438,7 +465,7 @@ Dariusz Ciba. Ten zbiór: {args.author}, {measured}.
     for name in ["bench_team.csv", "agg_tokenizers.csv", "fertility_long.csv"]:
         if (t / name).exists():
             shutil.copy(t / name, bt / "results" / name)
-    (bt / "README.md").write_text(f"""# Tokeny na słowo: Slayer 1B i modele odniesienia
+    write_marked(bt / "README.md", {"bench": f"""# Tokeny na słowo: Slayer 1B i modele odniesienia
 
 Analiza pomocnicza (nie benchmark): ile tokenów na słowo i bajtów UTF-8 na token mają tokenizery Slayera 1B, pięciu
 modeli odniesienia i modelu kontrolnego Pythia, po polsku i po angielsku (SIB-200, test; 25 języków w pełnej wersji).
@@ -453,20 +480,20 @@ Po co zespołowi:
 Pełny raport, kalibracja i kod: https://github.com/{args.gh}. Dane: https://huggingface.co/datasets/{args.hf}.
 Wartości to pomiar deterministyczny (bez losowania pytań); SE podane w `results/fertility_long.csv` to rozrzut między
 blokami tekstu.
-""", encoding="utf-8")
-    (bt / "RECIPE.md").write_text(f"""# Przepis
+"""})
+    write_marked(bt / "RECIPE.md", {"przepis": f"""# Przepis
 
-- Kod: https://github.com/{args.gh} (commit: uzupełnij po wypchnięciu)
+- Kod: https://github.com/{args.gh}
 - Dane: Davlan/sib200, split test, 25 języków; bloki ok. 6000 znaków
 - Komendy: `python -m tt.data && python -m tt.measure_local && python -m tt.analyze`
 - Tokenizery i rewizje: `results/fertility_long.csv` (kolumna `repo_used`) i `results/local/*.json` w repo kodu
 - Sprzęt: CPU (GPU niepotrzebne). Data: {measured}
-""", encoding="utf-8")
+"""}, suffix="- Commit: uzupełnij po wypchnięciu\n")
     # ---------- NERGAL: krótka notatka do zakładki Community przy modelu
     if nergal_md:
         ng = WORK / "publish" / "nergal"
         ng.mkdir(parents=True, exist_ok=True)
-        (ng / "KOMENTARZ.md").write_text(f"""Tytuł: Ile polskiego tekstu mieści okno NERGAL-a — porównanie tokenizerów enkoderów
+        write_marked(ng / "KOMENTARZ.md", {"nergal": f"""Tytuł: Ile polskiego tekstu mieści okno NERGAL-a — porównanie tokenizerów enkoderów
 
 Cześć, przy okazji pomiaru „tokenów na słowo” (SIB-200, 25 języków; raport: https://github.com/{args.gh}) policzyłem
 też tokenizer NERGAL-a (XLM-RoBERTa) i polskie enkodery. Tabela pokazuje, ile polskiego tekstu mieści jedno okno
@@ -476,7 +503,7 @@ też tokenizer NERGAL-a (XLM-RoBERTa) i polskie enkodery. Tabela pokazuje, ile p
 Co z tego wynika: tokenizer wpływa na szybkość i liczbę okien na dokument, nie na jakość wykrywania. Jeśli kiedyś
 powstanie wersja NERGAL-a na polskim enkoderze, ta tabela pokazuje, ile tekstu zyskałoby jedno okno.
 Dane: https://huggingface.co/datasets/{args.hf} (plik data/nergal_encoders.csv).
-""", encoding="utf-8")
+"""})
 
     print(f"README.md, report/DISCORD.md, publish/hf/ ({len(list((hf / 'data').iterdir()))} plików danych), publish/bench_team/")
     return s

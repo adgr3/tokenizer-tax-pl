@@ -15,6 +15,7 @@ configs:
     data_files: data/agg_languages.csv
 ---
 
+<!-- tt:gen:start karta -->
 # Ile tokenów na jedno słowo — polskie modele i 25 języków europejskich
 
 Pomiary „podatku tokenowego” (tokeny na słowo) dla 52 unikalnych tokenizerów LLM i 4
@@ -43,3 +44,4 @@ Zbiór zawiera wyłącznie pomiary; nie zawiera tekstów SIB-200 ani polish-dyna
 
 Ovcharov V., „The Tokenizer Tax Across 25 European Languages”, arXiv:2605.24718 (2026). Pierwsza polska wersja wykresu:
 Dariusz Ciba. Ten zbiór: adgr3, 2026-11-01.
+<!-- tt:gen:end karta -->

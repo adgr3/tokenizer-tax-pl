@@ -17,7 +17,7 @@ Autor: adgr3. Data: 2026-11-01. Dane: [Hugging Face](https://huggingface.co/data
 - Najlepsze tokenizery dla polskiego: polish-gpt2 (1,46), APT3 1B (Azurro) (1,51), SlayerLab Polish BPE 32k (1,57); najsłabsze: GPT-2 (3,73), Slayer149 (3,84), Konrad 456 (4,40).
 - Tokenizery polskich modeli: średnio 2,36 tok./słowo po polsku; pozostałe: 2,48.
 - Wielkość słownika a polski: korelacja rang Spearmana −0,18 (dla angielskiego −0,66). Wartość ujemna = większy słownik, mniej tokenów.
-- Ranking tokenizerów jest stabilny między językami: średnia korelacja rang 0,85. Najbliżej rankingiem jest mu do słoweńskiego, najdalej do angielskiego.
+- Ranking tokenizerów jest stabilny między językami: średnia korelacja rang 0,85. Ranking dla polskiego najbardziej przypomina słoweński, a najmniej angielski.
 - Polski na różnych rodzajach tekstu: zgodność rankingu z SIB-200 (Spearman): Artykuły naukowe 0,96, Dyskusje Wikipedii (forum) 0,99, Dziennik Ustaw 0,96, Global Voices (blogi) 0,97, Komisje sejmowe 0,99, Prawo UE (EUR-Lex) 0,89, Przetargi publiczne (TED) 0,99, Stenogramy Sejmu 0,99, Wikinews (prasa) 0,99, Wikipedia 0,99, Wolne Lektury 0,98, gov.pl (administracja) 1,00.
 - Modele przez API z tokenizerem identycznym jak lokalny: GPT-4.1 nano (kontrola) = GPT-4o (o200k).
 <!-- tt:gen:end naglowek -->
@@ -35,8 +35,8 @@ a wielkość słownika słabo wiąże się z wynikiem dla polskiego (korelacja �
 dziedziczą tokenizer modelu bazowego. Tokenizery uczone tylko na polskim wygrywają po polsku, ale wyraźnie przegrywają
 w innych językach, dlatego ranking dla polskiego najsłabiej zgadza się z rankingami pozostałych języków (to samo podbija
 średnie innych języków w agregacie). Dla kosztu API: w tej próbie Grok 4.1 Fast koduje polski najoszczędniej (1,86),
-a Claude Haiku 5.5 najdrożej (3,46), czyli ten sam polski tekst to u Claude'a prawie dwa razy więcej tokenów; po
-uwzględnieniu ceny najtańszy na 1000 polskich słów jest Doubao Seed 2.0 Mini (0,000068 USD).
+a Claude Haiku 5.5 zużywa najwięcej tokenów (3,46 na słowo), czyli ten sam polski tekst to u Claude'a
+prawie dwa razy więcej tokenów; po uwzględnieniu ceny najtańszy na 1000 polskich słów jest Doubao Seed 2.0 Mini (0,000068 USD).
 
 ### Grok 4.7 a Grok 4.1 Fast
 
@@ -72,7 +72,7 @@ a w Grok 4.1 Fast 0,00037 USD.
   PL i EN to polski i angielski; „× ang.” to ile razy więcej tokenów na słowo niż po angielsku.
 - Miara: **tokeny na słowo**, słowo = ciąg znaków rozdzielony spacjami; wynik = średnia po blokach (jak w pracy).
   Tokeny liczone bez znaczników specjalnych (BOS/EOS).
-- Tokenizery otwarte: liczone lokalnie (pobrany tylko tokenizer, bez wag modelu). Przez API: AIHubMix — modele z ceną wejścia ≤ 0,20 USD/1 mln tokenów, 5 bloków na język (wyjątek: Grok 4.7, zob. wyżej). Błąd próbkowania przy 5 blokach, sprawdzony na 63 tokenizerach lokalnych: maks. 0,042 tokenu na słowo; w językach z 6 blokami średnio 0,006 (języki z najwyżej 5 blokami są liczone w całości). Przez OpenRouter nie zmierzono w tej wersji żadnego modelu. Wydano 0,3973 USD.
+- Tokenizery otwarte: liczone lokalnie (pobrany tylko tokenizer, bez wag modelu). Przez API: AIHubMix — modele z ceną wejścia ≤ 0,20 USD/1 mln tokenów, 5 bloków na język (wyjątek: Grok 4.7, zob. wyżej). Błąd próbkowania przy 5 blokach, sprawdzony na 63 pomiarach lokalnych: maks. 0,042 tokenu na słowo; w językach z 6 blokami średnio 0,006 (języki z najwyżej 5 blokami są liczone w całości). Przez OpenRouter nie zmierzono w tej wersji żadnego modelu. Wydano 0,3973 USD.
 - Jeden tokenizer = jedna kolumna w agregatach. Modele dzielące tokenizer (identyczne wyniki na tekstach kontrolnych)
   są aliasami; polskie modele z polecenia zostają w tabeli replikacji z dopiskiem „= …”.
 - Kalibracja: Na 150 parach (tokenizer × język) średnia różnica wobec danych autora pracy to **0,014** tokenu na słowo, maksymalna 0,068 → kalibracja zaliczona.
@@ -302,9 +302,9 @@ porównuje z tymi tabelami każdą liczbę (52 tokenizery × 25 języków = 1300
 Wyniki w pięciu zdaniach (źródło: `results/tables/agg_languages.csv` i `results/tables/agg_tokenizers.csv`):
 
 1. Polski tekst to średnio **2,44 tokenu na słowo**, czyli **1,72×** tyle co angielski; 1,72 to średnia ilorazów dla 52 tokenizerów, a iloraz średnich 2,44/1,57 = 1,55. To 11. miejsce z 25 języków.
-2. Najtaniej wypadają angielski (1,57), hiszpański (1,85) i francuski (1,95), a najdrożej bułgarski (4,00), ukraiński (4,63) i grecki (5,47).
+2. Najmniej tokenów na słowo wymagają angielski (1,57), hiszpański (1,85) i francuski (1,95), a najwięcej bułgarski (4,00), ukraiński (4,63) i grecki (5,47).
 3. Po polsku najoszczędniejsze są polish-gpt2 (1,46), APT3 1B (Azurro) (1,51) i SlayerLab Polish BPE 32k (1,57).
-4. Najwięcej tokenów po polsku zużywają Konrad 456 (4,40), Slayer149 (3,84) i GPT-2 (3,73) — stosunek najdroższego do najtańszego to 3,0×.
+4. Najwięcej tokenów po polsku zużywają Konrad 456 (4,40), Slayer149 (3,84) i GPT-2 (3,73) — stosunek największej liczby tokenów do najmniejszej (Konrad 456 wobec polish-gpt2) to 3,0×.
 5. Strona pokazuje te same liczby dla każdej kombinacji języka i tokenizera; jedyne obliczenie w przeglądarce to przemnożenie tokenów na słowo przez podaną długość tekstu.
 
 Jak powtórzyć:
@@ -333,9 +333,9 @@ checks every number against those tables (52 tokenizers × 25 languages = 1300 v
 Results in five sentences (source: `results/tables/agg_languages.csv` and `results/tables/agg_tokenizers.csv`):
 
 1. Polish costs on average **2.44 tokens per word**, i.e. **1.72×** as much as English on average; 1.72 is the mean of the 52 per-tokenizer ratios, while the ratio of means is 2.44/1.57 = 1.55. That is 11th of 25 languages.
-2. Cheapest are English (1.57), Spanish (1.85) and French (1.95); most expensive are Bulgarian (4.00), Ukrainian (4.63) and Greek (5.47).
+2. The fewest tokens per word are needed for English (1.57), Spanish (1.85) and French (1.95); the most for Bulgarian (4.00), Ukrainian (4.63) and Greek (5.47).
 3. For Polish the most economical tokenizers are polish-gpt2 (1.46), APT3 1B (Azurro) (1.51) and SlayerLab Polish BPE 32k (1.57).
-4. The most tokens for Polish come from Konrad 456 (4.40), Slayer149 (3.84) and GPT-2 (3.73) — the most expensive is 3.0× the cheapest.
+4. The most tokens for Polish come from Konrad 456 (4.40), Slayer149 (3.84) and GPT-2 (3.73) — the highest token count is 3.0× the lowest (Konrad 456 vs polish-gpt2).
 5. The page shows those same numbers for every language/tokenizer pair; the only browser-side calculation is multiplying tokens per word by the text length you enter.
 
 To rebuild: run the two commands above, then open `web/ile-tokenow/index.html`.

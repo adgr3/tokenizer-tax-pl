@@ -65,6 +65,12 @@ def blocks_word(k: int) -> str:
     return "bloki" if k % 10 in (2, 3, 4) and k % 100 not in (12, 13, 14) else "bloków"
 
 
+def tokenizers_word(n: int) -> str:
+    if n == 1:
+        return "tokenizer"
+    return "tokenizery" if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else "tokenizerów"
+
+
 def sampling_note(k: int) -> str:
     """Błąd próbkowania przy k blokach, liczony z results/local/.
 
@@ -85,7 +91,7 @@ def sampling_note(k: int) -> str:
     if not sampled:
         return ""
     means = "; ".join(f"w językach z {n} blokami średnio {f(sum(v) / len(v), 3)}" for n, v in sorted(sampled.items()))
-    return (f"Błąd próbkowania przy {k} blokach, sprawdzony na {n_tok} tokenizerach lokalnych: "
+    return (f"Błąd próbkowania przy {k} blokach, sprawdzony na {n_tok} pomiarach lokalnych: "
             f"maks. {f(max_abs, 3)} tokenu na słowo; {means} (języki z najwyżej {k} blokami są liczone w całości).")
 
 
@@ -193,8 +199,8 @@ def build(args) -> dict:
         bullets.append(f"Wielkość słownika a polski: korelacja rang Spearmana {f(s['vocab_vs_pl_spearman'])} "
                        f"(dla angielskiego {f(s['vocab_vs_en_spearman'])}). Wartość ujemna = większy słownik, mniej tokenów.")
     bullets.append(f"Ranking tokenizerów jest {'stabilny' if s['mean_rank_correlation_between_languages'] >= 0.7 else 'niestabilny'} między językami: "
-                   f"średnia korelacja rang {f(s['mean_rank_correlation_between_languages'])}. Najbliżej rankingiem jest mu do "
-                   f"{LANG.get(pl['most_similar_language_ranking'])}ego, najdalej do {LANG.get(pl['least_similar_language_ranking'])}ego.")
+                   f"średnia korelacja rang {f(s['mean_rank_correlation_between_languages'])}. Ranking dla polskiego najbardziej przypomina "
+                   f"{LANG.get(pl['most_similar_language_ranking'])}, a najmniej {LANG.get(pl['least_similar_language_ranking'])}.")
     if s.get("polish_registers"):
         pr = s["polish_registers"]
         rho = ", ".join(f"{k} {f(v)}" for k, v in pr["spearman_vs_sib"].items())
@@ -386,7 +392,7 @@ Wyniki surowe: `results/local/`, `results/apisum/`, tabele: `results/tables/`, l
 """
     write_marked(readme, {"naglowek": head, "raport": report, "raport_koniec": report_end + repro})
 
-    discord = f"""**Podatek tokenowy — replikacja dla polskich modeli + agregat (unikalne tokenizery: {s['n_unique_llm']}, języki: 25)**
+    discord = f"""**Podatek tokenowy — replikacja dla polskich modeli + agregat ({s['n_unique_llm']} {tokenizers_word(s['n_unique_llm'])}, 25 języków)**
 
 """ + "\n".join(f"• {b.replace('**', '')}" for b in bullets[:6]) + f"""
 

@@ -11,8 +11,8 @@ a wielkość słownika słabo wiąże się z wynikiem dla polskiego (korelacja �
 dziedziczą tokenizer modelu bazowego. Tokenizery uczone tylko na polskim wygrywają po polsku, ale wyraźnie przegrywają
 w innych językach, dlatego ranking dla polskiego najsłabiej zgadza się z rankingami pozostałych języków (to samo podbija
 średnie innych języków w agregacie). Dla kosztu API: w tej próbie Grok 4.1 Fast koduje polski najoszczędniej (1,86),
-a Claude Haiku 5.5 najdrożej (3,46), czyli ten sam polski tekst to u Claude'a prawie dwa razy więcej tokenów; po
-uwzględnieniu ceny najtańszy na 1000 polskich słów jest Doubao Seed 2.0 Mini (0,000068 USD).
+a Claude Haiku 5.5 zużywa najwięcej tokenów (3,46 na słowo), czyli ten sam polski tekst to u Claude'a
+prawie dwa razy więcej tokenów; po uwzględnieniu ceny najtańszy na 1000 polskich słów jest Doubao Seed 2.0 Mini (0,000068 USD).
 
 ### Grok 4.7 a Grok 4.1 Fast
 

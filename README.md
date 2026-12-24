@@ -2,9 +2,9 @@
 
 Replikacja wykresu z pracy [arXiv 2605.24718](https://arxiv.org/abs/2605.24718) („The Tokenizer Tax Across 25 European
 Languages”) dla polskich modeli (PLLuM, Bielik, Slayer1B i inne) i rozszerzenie z analizą w agregacie: języki, rodziny językowe,
-grupy tokenizerów. Zmierzono 70 modeli (63 lokalnie, 7 przez API); po
-odrzuceniu powtórzeń tego samego tokenizera zostaje **52 unikalnych tokenizerów LLM**. Do tego
-4 tokenizery enkoderów (NERGAL i porównanie).
+grupy tokenizerów. Zmierzono 70 pozycji: 59 modeli LLM lokalnie, 7 przez API (w tym 1 kontrolny)
+i 4 tokenizery enkoderów (NERGAL i porównanie). Po odrzuceniu 14 aliasów (ten sam tokenizer co inny model)
+zostają **52 unikalne tokenizery LLM**.
 
 Autor: adgr3. Data: 2026-11-01. Dane: [Hugging Face](https://huggingface.co/datasets/adegier/tokenizer-fertility-pl). Kod: [GitHub](https://github.com/adgr3/tokenizer-tax-pl).
 
@@ -39,10 +39,10 @@ uwzględnieniu ceny najtańszy na 1000 polskich słów jest Doubao Seed 2.0 Mini
 ### Grok 4.7 a Grok 4.1 Fast
 
 *Dodatkowy test na prośbę autora; wyjątek od limitu ceny 0,20 USD/1 mln tokenów (Grok 4.7 kosztuje 2,00 USD).
-Grok 4.7 mierzony na 1 bloku na język (angielski i hiszpański na 5), więc dokładność jest mniejsza niż dla 4.1 Fast.*
+Grok 4.7 mierzony na 1 bloku na język (angielski na 5 bloków, hiszpański na 4), więc dokładność jest mniejsza niż dla 4.1 Fast.*
 
-Na tych samych blokach tekstu Grok 4.7 koduje angielski i hiszpański prawie tak samo jak Grok 4.1 Fast (różnica
-surowych liczb tokenów jest stała i wynika z innego szablonu czatu: 4 wobec 168 tokenów narzutu). W innych językach
+Na tych samych blokach tekstu Grok 4.7 koduje angielski i hiszpański prawie tak samo jak Grok 4.1 Fast (po odjęciu
+narzutu szablonu czatu, 4 wobec 168 tokenów, Grok 4.7 ma na tych blokach o 1–3% więcej tokenów). W innych językach
 różnica się zmienia: po polsku Grok 4.7 zużywa ok. 10% więcej tokenów (2,07 wobec 1,88 na tym samym bloku), po czesku
 i bułgarsku wyraźnie mniej. To znaczy, że xAI zmieniło tokenizer między generacjami, a dla polskiego nowa wersja jest
 nieco mniej oszczędna. Razem z dziesięciokrotnie wyższą ceną 1000 polskich słów kosztuje w Grok 4.7 0,0041 USD,
@@ -67,7 +67,7 @@ a w Grok 4.1 Fast 0,00037 USD.
   (24 języki UE i ukraiński — zestaw z pracy). Zdania sklejone w bloki po ok. 6000 znaków.
 - Miara: **tokeny na słowo**, słowo = ciąg znaków rozdzielony spacjami; wynik = średnia po blokach (jak w pracy).
   Tokeny liczone bez znaczników specjalnych (BOS/EOS).
-- Tokenizery otwarte: liczone lokalnie (pobrany tylko tokenizer, bez wag modelu). Przez API: AIHubMix — modele z ceną wejścia ≤ 0,20 USD/1 mln tokenów, 5 bloki na język (błąd próbkowania ≤ 0,03); OpenRouter — tylko darmowe modele spoza AIHubMix, 1 blok na język (błąd średnio 0,042, maks. 0,303). Wydano 0,3973 USD.
+- Tokenizery otwarte: liczone lokalnie (pobrany tylko tokenizer, bez wag modelu). Przez API: AIHubMix — modele z ceną wejścia ≤ 0,20 USD/1 mln tokenów, 5 bloków na język (wyjątek: Grok 4.7, zob. wyżej). Błąd próbkowania przy 5 blokach, sprawdzony na 63 tokenizerach lokalnych: maks. 0,042 tokenu na słowo; w językach z 6 blokami średnio 0,006 (języki z 5 blokami są liczone w całości). Przez OpenRouter nie zmierzono w tej wersji żadnego modelu. Wydano 0,3973 USD.
 - Jeden tokenizer = jedna kolumna w agregatach. Modele dzielące tokenizer (identyczne wyniki na tekstach kontrolnych)
   są aliasami; polskie modele z polecenia zostają w tabeli replikacji z dopiskiem „= …”.
 - Kalibracja: Na 150 parach (tokenizer × język) średnia różnica wobec danych autora pracy to **0,014** tokenu na słowo, maksymalna 0,068 → kalibracja zaliczona.
@@ -291,7 +291,6 @@ mieści jedno okno w porównaniu z polskimi enkoderami. To przybliżenie (bez zn
 - Jeden rodzaj tekstu w porównaniu 25 języków (wiadomości, SIB-200/FLORES); inne rodzaje tylko dla polskiego.
 - „Słowo” liczone po spacjach — języki z długimi złożeniami (fiński, węgierski, niemiecki) mają mniej, dłuższych słów.
 - Przez API liczba tokenów pochodzi od dostawcy; narzut szablonu czatu odjęty na podstawie zapytania „x”.
-  Modele OpenRouter liczone na 1 bloku na język (mniejsza dokładność).
 - Tokeny na słowo to koszt i pojemność kontekstu, a nie jakość modelu.
 
 ## Aliasy i pominięte tokenizery

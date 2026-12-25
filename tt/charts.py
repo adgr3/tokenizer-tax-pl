@@ -73,7 +73,7 @@ def heatmap(mat: pd.DataFrame, col_labels, title, subtitle, path, split_at=None,
     ax.tick_params(which="minor", length=0)
     for s in ax.spines.values():
         s.set_visible(False)
-    fig.colorbar(im, ax=ax, fraction=0.025, pad=0.02, label="tokeny na słowo (mniej = taniej)")
+    fig.colorbar(im, ax=ax, fraction=0.025, pad=0.02, label="tokeny na słowo (mniej = oszczędniej)")
     fig.suptitle(title, x=0.02, ha="left", fontsize=15, fontweight="bold")
     fig.text(0.02, 0.945, subtitle, fontsize=9, color="#555")
     fig.text(0.02, 0.01, SOURCE_NOTE, fontsize=7.5, color="#777")
@@ -106,7 +106,7 @@ def main() -> int:
     wide = pd.read_csv(t / "fertility_wide.csv", index_col=0)
     allm = wide.reindex(index=agg_lang.index, columns=agg_tok.index)
     heatmap(allm, list(agg_tok["label"]), "Podatek tokenowy: wszystkie tokenizery",
-            f"{allm.shape[1]} unikalnych tokenizerów LLM; języki od najtańszego, kolumny od najtańszego średnio",
+            f"{allm.shape[1]} unikalnych tokenizerów LLM; języki i kolumny od najmniejszej średniej liczby tokenów",
             CHARTS / "02_wszystkie.png", highlight_cols=[i for i, g in enumerate(agg_tok["group"]) if g == "pl"])
     made.append("02_wszystkie.png")
 
@@ -157,8 +157,8 @@ def main() -> int:
     ax.set_xlim(0, tok["pl"].max() * 1.12)
     ax.legend(handles + [ax.collections[-1]], names + ["angielski"], fontsize=8, loc="upper left",
               bbox_to_anchor=(1.01, 1), frameon=False)
-    ax.set_xlabel("tokeny na polskie słowo (mniej = taniej i więcej tekstu w oknie)")
-    ax.set_title("Który tokenizer najtaniej koduje polski?", loc="left", fontweight="bold")
+    ax.set_xlabel("tokeny na polskie słowo (mniej = więcej tekstu w oknie)")
+    ax.set_title("Który tokenizer zużywa najmniej tokenów na polski tekst?", loc="left", fontweight="bold")
     fig.tight_layout()
     fig.savefig(CHARTS / "05_ranking_polski.png", dpi=200)
     plt.close(fig)

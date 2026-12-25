@@ -17,7 +17,7 @@ prawie dwa razy więcej tokenów; po uwzględnieniu ceny najtańszy na 1000 pols
 ### Grok 4.7 a Grok 4.1 Fast
 
 *Dodatkowy test na prośbę autora; wyjątek od limitu ceny 0,20 USD/1 mln tokenów (Grok 4.7 kosztuje 2,00 USD).
-Grok 4.7 mierzony na 1 bloku na język (angielski i hiszpański na 5), więc dokładność jest mniejsza niż dla 4.1 Fast.*
+Grok 4.7 mierzony na 1 bloku na język (angielski na 5 bloków, hiszpański na 4), więc dokładność jest mniejsza niż dla 4.1 Fast.*
 
 Na tych samych blokach tekstu Grok 4.7 koduje angielski i hiszpański prawie tak samo jak Grok 4.1 Fast (różnica
 surowych liczb tokenów jest stała i wynika z innego szablonu czatu: 4 wobec 168 tokenów narzutu). W innych językach

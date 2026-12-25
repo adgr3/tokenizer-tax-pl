@@ -32,6 +32,8 @@ MARKED = ["README.md", "report/DISCORD.md", "publish/hf/README.md",
           "publish/bench_team/tokenizer-fertility/README.md",
           "publish/bench_team/tokenizer-fertility/RECIPE.md", "publish/nergal/KOMENTARZ.md"]
 NOTE = "\nDopisek ręczny, który ma zostać.\n"
+# pisany w całości ręcznie (bez znaczników): generator nie może go dotykać
+HAND = "report/WNIOSKI.md"
 
 
 def lf(data: bytes) -> bytes:
@@ -57,6 +59,9 @@ def main() -> None:
             data = lf((ROOT / rel).read_bytes())
             expected[rel] = data + (MANUAL if rel == "README.md" else NOTE).encode("utf-8")
             path.write_bytes(expected[rel])
+        hand = work / HAND
+        hand_bytes = lf((ROOT / HAND).read_bytes()) + NOTE.encode("utf-8")
+        hand.write_bytes(hand_bytes)
         extra = work / "publish" / "bench_team" / "tokenizer-fertility" / "reczny.txt"
         extra.write_text("plik dodany ręcznie", encoding="utf-8")
 
@@ -66,6 +71,7 @@ def main() -> None:
         for rel in MARKED:
             check((work / rel).read_bytes() == expected[rel],
                   f"{rel} z repozytorium różni się od wyniku generatora (albo zniknął tekst ręczny)")
+        check(hand.read_bytes() == hand_bytes, f"generator zmienił ręcznie pisany {HAND}")
         check(extra.exists(), "generator skasował ręcznie dodany plik w publish/")
         text = readme.read_text(encoding="utf-8")
         for phrase in ("66 wpisów modeli językowych", "4 tokenizery enkoderów", "unikalne tokenizery LLM: 52",

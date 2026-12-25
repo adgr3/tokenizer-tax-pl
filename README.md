@@ -249,6 +249,7 @@ Według wielkości słownika:
 
 Próbki z [SlayerLab/polish-dynaword](https://huggingface.co/datasets/SlayerLab/polish-dynaword); tekstów nie publikujemy.
 Zgodność rankingu z SIB-200 (Spearman): Artykuły naukowe 0,96, Dyskusje Wikipedii (forum) 0,99, Dziennik Ustaw 0,96, Global Voices (blogi) 0,97, Komisje sejmowe 0,99, Prawo UE (EUR-Lex) 0,89, Przetargi publiczne (TED) 0,99, Stenogramy Sejmu 0,99, Wikinews (prasa) 0,99, Wikipedia 0,99, Wolne Lektury 0,98, gov.pl (administracja) 1,00.
+Wykres 08 pokazuje 51 tokenizerów, a wykresy 02 i 05 po 52, bo 08 czyta osobną tabelę polish_registers.csv o różnych zestawach danych źródłowych: 6 tokenizerów z tej tabeli nie ma na liście unikalnych, a 7 z listy (6 modeli z API i Phi-4) nie ma w tabeli.
 
 ## Modele przez API: koszt polskiego tekstu
 

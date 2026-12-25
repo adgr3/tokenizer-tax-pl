@@ -2,7 +2,7 @@
 
 *To wnioski autora na podstawie liczb z raportu, nie osobny pomiar.*
 
-Polski tekst kosztuje średnio 1,72× tyle tokenów co angielski, ale to średnia ilorazów dla 52 tokenizerów: iloraz średnich (2,44 wobec 1,57 tokenu na słowo) to 1,55. To więcej niż w językach
+Ten sam tekst po polsku dzieli się średnio na 1,72× tyle tokenów co po angielsku, ale to średnia ilorazów dla 52 tokenizerów: iloraz średnich (2,44 wobec 1,57 tokenu na słowo) to 1,55. To więcej niż w językach
 romańskich i germańskich, ale mniej niż w bałtyckich, ugrofińskich czy w greckim. Przy wyborze modelu do polskich
 zastosowań bardziej liczy się to, na czym tokenizer był uczony, niż wielkość słownika: najoszczędniejsze są tokenizery
 uczone na polskim (polish-gpt2 1,46, APT3 1,51, Bielik 4.5B v3 1,63, Slayer1B 1,66) przy słowniku ok. 32–50 tys.,
@@ -11,13 +11,13 @@ a wielkość słownika słabo wiąże się z wynikiem dla polskiego (korelacja �
 dziedziczą tokenizer modelu bazowego. Tokenizery uczone tylko na polskim wygrywają po polsku, ale wyraźnie przegrywają
 w innych językach, dlatego ranking dla polskiego najsłabiej zgadza się z rankingami pozostałych języków (to samo podbija
 średnie innych języków w agregacie). Dla kosztu API: w tej próbie Grok 4.1 Fast koduje polski najoszczędniej (1,86),
-a Claude Haiku 5.5 najdrożej (3,46), czyli ten sam polski tekst to u Claude'a prawie dwa razy więcej tokenów; po
-uwzględnieniu ceny najtańszy na 1000 polskich słów jest Doubao Seed 2.0 Mini (0,000068 USD).
+a Claude Haiku 5.5 zużywa najwięcej tokenów (3,46 na słowo), czyli ten sam polski tekst to u Claude'a
+prawie dwa razy więcej tokenów; po uwzględnieniu ceny najtańszy na 1000 polskich słów jest Doubao Seed 2.0 Mini (0,000068 USD).
 
 ### Grok 4.7 a Grok 4.1 Fast
 
 *Dodatkowy test na prośbę autora; wyjątek od limitu ceny 0,20 USD/1 mln tokenów (Grok 4.7 kosztuje 2,00 USD).
-Grok 4.7 mierzony na 1 bloku na język (angielski i hiszpański na 5), więc dokładność jest mniejsza niż dla 4.1 Fast.*
+Grok 4.7 mierzony na 1 bloku na język (angielski na 5 bloków, hiszpański na 4), więc dokładność jest mniejsza niż dla 4.1 Fast.*
 
 Na tych samych blokach tekstu Grok 4.7 koduje angielski i hiszpański prawie tak samo jak Grok 4.1 Fast (różnica
 surowych liczb tokenów jest stała i wynika z innego szablonu czatu: 4 wobec 168 tokenów narzutu). W innych językach

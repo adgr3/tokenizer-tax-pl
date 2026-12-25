@@ -1,3 +1,4 @@
+<!-- tt:gen:start nergal -->
 Tytuł: Ile polskiego tekstu mieści okno NERGAL-a — porównanie tokenizerów enkoderów
 
 Cześć, przy okazji pomiaru „tokenów na słowo” (SIB-200, 25 języków; raport: https://github.com/adgr3/tokenizer-tax-pl) policzyłem
@@ -14,3 +15,4 @@ też tokenizer NERGAL-a (XLM-RoBERTa) i polskie enkodery. Tabela pokazuje, ile p
 Co z tego wynika: tokenizer wpływa na szybkość i liczbę okien na dokument, nie na jakość wykrywania. Jeśli kiedyś
 powstanie wersja NERGAL-a na polskim enkoderze, ta tabela pokazuje, ile tekstu zyskałoby jedno okno.
 Dane: https://huggingface.co/datasets/adegier/tokenizer-fertility-pl (plik data/nergal_encoders.csv).
+<!-- tt:gen:end nergal -->

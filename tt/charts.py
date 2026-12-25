@@ -10,6 +10,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.ticker import FuncFormatter  # noqa: E402
+from matplotlib.transforms import Bbox  # noqa: E402
 
 from .common import CHARTS, RESULTS, languages  # noqa: E402
 
@@ -23,6 +25,18 @@ SOURCE_NOTE = "Pomiar: SIB-200 (test, 204 zdania), bloki ok. 6000 znaków, token
 
 def fmt(x, d=1):
     return "" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x:.{d}f}".replace(".", ",")
+
+
+def comma(d):
+    """Podziałka osi z przecinkiem dziesiętnym, jak liczby w podpisach."""
+    return FuncFormatter(lambda x, _: fmt(x, d).replace("-", "\u2212"))
+
+
+def plural(n, one, few, many):
+    """Odmiana po liczebniku: 1 znak, 2723 znaki, 2585 znaków."""
+    if n == 1:
+        return one
+    return few if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14) else many
 
 
 def _labels(ids, long):
@@ -73,7 +87,7 @@ def heatmap(mat: pd.DataFrame, col_labels, title, subtitle, path, split_at=None,
     ax.tick_params(which="minor", length=0)
     for s in ax.spines.values():
         s.set_visible(False)
-    fig.colorbar(im, ax=ax, fraction=0.025, pad=0.02, label="tokeny na słowo (mniej = taniej)")
+    fig.colorbar(im, ax=ax, fraction=0.025, pad=0.02, label="tokeny na słowo (mniej = oszczędniej)")
     fig.suptitle(title, x=0.02, ha="left", fontsize=15, fontweight="bold")
     fig.text(0.02, 0.945, subtitle, fontsize=9, color="#555")
     fig.text(0.02, 0.01, SOURCE_NOTE, fontsize=7.5, color="#777")
@@ -106,7 +120,7 @@ def main() -> int:
     wide = pd.read_csv(t / "fertility_wide.csv", index_col=0)
     allm = wide.reindex(index=agg_lang.index, columns=agg_tok.index)
     heatmap(allm, list(agg_tok["label"]), "Podatek tokenowy: wszystkie tokenizery",
-            f"{allm.shape[1]} unikalnych tokenizerów LLM; języki od najtańszego, kolumny od najtańszego średnio",
+            f"Unikalne tokenizery LLM: {allm.shape[1]}; języki i kolumny od najmniejszej średniej liczby tokenów",
             CHARTS / "02_wszystkie.png", highlight_cols=[i for i, g in enumerate(agg_tok["group"]) if g == "pl"])
     made.append("02_wszystkie.png")
 
@@ -136,6 +150,7 @@ def main() -> int:
         ax.text(i, v + 0.02, f"{fmt(v, 2)}×", ha="center", fontsize=8)
     ax.axhline(1, color="#555", lw=0.8, ls="--")
     ax.set_ylabel("ile razy więcej tokenów niż angielski")
+    ax.yaxis.set_major_formatter(comma(1))
     ax.set_title("Podatek tokenowy po rodzinach językowych (średnio)", loc="left", fontweight="bold")
     plt.setp(ax.get_xticklabels(), rotation=20, ha="right")
     fig.tight_layout()
@@ -157,8 +172,8 @@ def main() -> int:
     ax.set_xlim(0, tok["pl"].max() * 1.12)
     ax.legend(handles + [ax.collections[-1]], names + ["angielski"], fontsize=8, loc="upper left",
               bbox_to_anchor=(1.01, 1), frameon=False)
-    ax.set_xlabel("tokeny na polskie słowo (mniej = taniej i więcej tekstu w oknie)")
-    ax.set_title("Który tokenizer najtaniej koduje polski?", loc="left", fontweight="bold")
+    ax.set_xlabel("tokeny na polskie słowo (mniej = więcej tekstu w oknie)")
+    ax.set_title("Który tokenizer zużywa najmniej tokenów na polski tekst?", loc="left", fontweight="bold")
     fig.tight_layout()
     fig.savefig(CHARTS / "05_ranking_polski.png", dpi=200)
     plt.close(fig)
@@ -170,33 +185,44 @@ def main() -> int:
         fig, ax = plt.subplots(figsize=(12, 8.5))
         ax.scatter(vt["vocab_size"], vt["pl"], c=[ORIGIN_COLORS.get(o, "#999") for o in vt["origin"]], s=40, zorder=3)
         ax.set_xscale("log")
+        ax.yaxis.set_major_formatter(comma(1))
+        ax.set_xlabel("wielkość słownika tokenizera (skala log.)")
+        ax.set_ylabel("tokeny na polskie słowo")
+        ax.set_title("Czy większy słownik pomaga polskiemu?", loc="left", fontweight="bold")
+        legend = ax.legend(handles=[plt.Line2D([], [], ls="", marker="o", color=c, label=k)
+                           for k, c in ORIGIN_COLORS.items() if k and k in set(vt["origin"])],
+                  fontsize=8, loc="upper right", frameon=False)
+        fig.tight_layout()  # przed rozmieszczaniem podpisów, żeby układ już się nie zmieniał
         # punkty w tym samym miejscu (ten sam wynik, inny rozmiar słownika o kilka tokenów) → jeden podpis
         pts = {}
         for _, r in vt.iterrows():
             key = (round(np.log10(float(r["vocab_size"])), 2), round(float(r["pl"]), 2))
             pts.setdefault(key, [float(r["vocab_size"]), float(r["pl"]), []])[2].append(r["label"])
         fig.canvas.draw()
-        placed = []
+        # kropki i legenda też są przeszkodami: podpis nie może ich zakrywać
+        half = np.sqrt(40) / 2 * fig.dpi / 72
+        placed = [Bbox.from_extents(x - half, y - half, x + half, y + half)
+                  for x, y in ax.transData.transform(vt[["vocab_size", "pl"]].to_numpy(dtype=float))]
+        placed.append(legend.get_window_extent(renderer=fig.canvas.get_renderer()))
         for vx, vy, names in sorted(pts.values(), key=lambda p: (-p[1], p[0])):
             txt = " / ".join(names)
             # przesuwamy podpis w dół, aż nie nachodzi na wcześniejsze (prosty, deterministyczny „repel”)
-            for dy in [2, -9, 11, -18, 20, -27, 29, -36]:
-                t_ = ax.annotate(txt, (vx, vy), fontsize=7, xytext=(5, dy), textcoords="offset points")
+            # najpierw po prawej stronie kropki, potem po lewej
+            for dx, dy in [(dx, dy) for dy in [2, -9, 11, -18, 20, -27, 29, -36] for dx in (5, -5)]:
+                ha = "left" if dx > 0 else "right"
+                t_ = ax.annotate(txt, (vx, vy), fontsize=7, xytext=(dx, dy), textcoords="offset points", ha=ha)
                 bb = t_.get_window_extent(renderer=fig.canvas.get_renderer()).expanded(1.02, 1.1)
                 t_.remove()
-                if not any(bb.overlaps(o) for o in placed):
+                inside = bb.x0 >= ax.bbox.x0 and bb.x1 <= ax.bbox.x1  # podpis nie wystaje z pola wykresu
+                if inside and not any(bb.overlaps(o) for o in placed):
                     placed.append(bb)
-                    ax.annotate(txt, (vx, vy), fontsize=7, xytext=(5, dy), textcoords="offset points",
+                    ax.annotate(txt, (vx, vy), fontsize=7, xytext=(dx, dy), textcoords="offset points", ha=ha,
                                 arrowprops=None if dy == 2 else {"arrowstyle": "-", "color": "#999", "lw": 0.5,
                                                                  "shrinkA": 0, "shrinkB": 3})
                     break
             else:
                 placed.append(ax.annotate(txt, (vx, vy), fontsize=7, xytext=(5, 2), textcoords="offset points")
                               .get_window_extent(renderer=fig.canvas.get_renderer()))
-        ax.set_xlabel("wielkość słownika tokenizera (skala log.)")
-        ax.set_ylabel("tokeny na polskie słowo")
-        ax.set_title("Czy większy słownik pomaga polskiemu?", loc="left", fontweight="bold")
-        fig.tight_layout()
         fig.savefig(CHARTS / "06_slownik_vs_polski.png", dpi=200)
         plt.close(fig)
         made.append("06_slownik_vs_polski.png")
@@ -208,10 +234,10 @@ def main() -> int:
     im = ax.imshow(sp.to_numpy(dtype=float), cmap="RdYlGn", vmin=-1, vmax=1)
     ax.set_xticks(range(len(sp)), [lang[c] for c in sp.columns], rotation=90, fontsize=8)
     ax.set_yticks(range(len(sp)), [lang[c] for c in sp.index], fontsize=8)
-    fig.colorbar(im, ax=ax, fraction=0.04, label="korelacja rang Spearmana")
+    fig.colorbar(im, ax=ax, fraction=0.04, label="korelacja rang Spearmana", format=comma(2))
     ax.set_title("Czy tokenizer dobry dla jednego języka jest dobry dla innego?", loc="left", fontweight="bold")
     fig.tight_layout()
-    fig.savefig(CHARTS / "07_stabilnosc_rankingu.png", dpi=200)
+    fig.savefig(CHARTS / "07_stabilnosc_rankingu.png", dpi=200, bbox_inches="tight")  # bez tego ucina „niderlandzki”
     plt.close(fig)
     made.append("07_stabilnosc_rankingu.png")
 
@@ -245,7 +271,9 @@ def main() -> int:
         fig, ax = plt.subplots(figsize=(7.5, 0.5 * len(enc) + 1.8))
         ax.barh(enc["label"], enc["pl_words_per_510"], color=[PL_RED if i == "nergal" else "#C9873A" for i in enc["tokenizer"]])
         for i, (v, c) in enumerate(zip(enc["pl_words_per_510"], enc["pl_chars_per_510"])):
-            ax.text(v + 2, i, f"{v:.0f} słów ≈ {c:.0f} znaków", va="center", fontsize=8)
+            w, z = int(round(v)), int(round(c))
+            ax.text(v + 2, i, f"{w} {plural(w, 'słowo', 'słowa', 'słów')} ≈ {z} {plural(z, 'znak', 'znaki', 'znaków')}",
+                    va="center", fontsize=8)
         ax.set_xlabel("polskich słów w jednym oknie 512 tokenów")
         ax.set_title("NERGAL i inne enkodery: ile polskiego tekstu na okno", loc="left", fontweight="bold")
         fig.tight_layout()

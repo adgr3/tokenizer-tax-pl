@@ -1,6 +1,6 @@
 # Tokeny na słowo — co robisz Ty
 
-1. Rozpakuj folder do `D:\VPS\fabryka\tokenizer-tax-pl`.
+1. Rozpakuj folder `tokenizer-tax-pl` w dowolnym miejscu.
 2. Otwórz w nim Claude Code i napisz: **Wykonaj ZADANIE_DLA_CLAUDE_CODE.md**
 3. Agent poprosi o dwie rzeczy:
    - wpisanie kluczy AIHubMix i OpenRouter do pliku `.env` (sam wklejasz je do pliku, nie do czatu);

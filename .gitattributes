@@ -1,0 +1,3 @@
+# Końce linii LF także na Windows: generator zapisuje LF, a testy porównują bajty.
+* text=auto eol=lf
+*.png binary

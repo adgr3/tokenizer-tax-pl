@@ -334,6 +334,7 @@ Według wielkości słownika:
 {img('08_polski_rodzaje_tekstu.png', 'Polski: rodzaje tekstu')}
 Próbki z [SlayerLab/polish-dynaword](https://huggingface.co/datasets/SlayerLab/polish-dynaword); tekstów nie publikujemy.
 Zgodność rankingu z SIB-200 (Spearman): {", ".join(f"{k} {f(v)}" for k, v in s['polish_registers']['spearman_vs_sib'].items())}.
+Wykres 08 pokazuje 51 tokenizerów, a wykresy 02 i 05 po 52, bo 08 czyta osobną tabelę polish_registers.csv o różnych zestawach danych źródłowych: 6 tokenizerów z tej tabeli nie ma na liście unikalnych, a 7 z listy (6 modeli API i Phi-4) nie ma w tabeli.
 
 """ if s.get("polish_registers") else "") + f"""## Modele przez API: koszt polskiego tekstu
 

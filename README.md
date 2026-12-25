@@ -26,7 +26,7 @@ Autor: adgr3. Data: 2026-11-01. Dane: [Hugging Face](https://huggingface.co/data
 
 *To wnioski autora na podstawie liczb z raportu, nie osobny pomiar.*
 
-Polski tekst to średnio 1,72× tyle tokenów co angielski. Jest to średnia ilorazów dla 52 tokenizerów; iloraz średnich (2,44 wobec 1,57 tokenu na słowo) to 1,55. To więcej niż w językach
+Na jedno słowo polski tekst daje średnio 1,72× tyle tokenów co angielski; ten sam tekst (SIB-200) po polsku ma ok. 1,55× więcej tokenów, bo ma mniej słów. 1,72 to średnia ilorazów dla 52 tokenizerów; iloraz średnich (2,44 wobec 1,57 tokenu na słowo) to 1,55. To więcej niż w językach
 romańskich i germańskich, ale mniej niż w bałtyckich, ugrofińskich czy w greckim. Przy wyborze modelu do polskich
 zastosowań bardziej liczy się to, na czym tokenizer był uczony, niż wielkość słownika: najoszczędniejsze są tokenizery
 uczone na polskim (polish-gpt2 1,46, APT3 1,51, Bielik 4.5B v3 1,63, Slayer1B 1,66) przy słowniku ok. 32–50 tys.,
